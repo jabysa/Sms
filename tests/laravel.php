@@ -122,6 +122,11 @@ if ($result['data']['id'] !== 'test-id' || end($requests)->url !== 'https://api.
     throw new RuntimeException('International Laravel driver failed.');
 }
 
+$result = Sms::driver('telnyx')->pattern('verify-profile')->to(['+12025550123'])->send();
+if ($result['data']['id'] !== 'test-id' || end($requests)->url !== 'https://api.telnyx.com/v2/verifications/sms') {
+    throw new RuntimeException('International Laravel verification failed.');
+}
+
 if (isset($argv[2])) {
     $app['config']->set('sms', require $argv[2]);
     $before = count($requests);

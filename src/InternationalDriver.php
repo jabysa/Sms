@@ -7,15 +7,30 @@ use RuntimeException;
 
 abstract class InternationalDriver extends Driver
 {
-    protected function sendText($text)
+    protected function validateRecipients()
     {
+        parent::validateRecipients();
         // Validate the entire batch before making the first billable request.
         foreach ($this->numbers as $number) {
             if (!preg_match('/^\+?[1-9][0-9]{1,14}$/D', $number)) {
                 throw new InvalidArgumentException('Use an international number including the country code.');
             }
         }
+    }
 
+    protected function validatePattern()
+    {
+        parent::validatePattern();
+        $this->oneRecipient();
+    }
+
+    protected function patternRecipient()
+    {
+        return '+'.ltrim($this->oneRecipient(), '+');
+    }
+
+    protected function sendText($text)
+    {
         $responses = [];
         foreach ($this->numbers as $number) {
             $responses[] = $this->deliver('+'.ltrim($number, '+'), (string) $text);

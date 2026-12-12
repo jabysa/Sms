@@ -2,10 +2,19 @@
 
 namespace Jaby\Sms\Drivers;
 
-use Jaby\Sms\InternationalDriver;
+use Jaby\Sms\VerifyDriver;
 
-class telnyx extends InternationalDriver
+class telnyx extends VerifyDriver
 {
+    protected function sendTemplate()
+    {
+        $result = $this->jsonResponse($this->postJson('urlPattern', [
+            'phone_number' => $this->patternRecipient(),
+            'verify_profile_id' => (string) $this->pattern_code,
+        ], ['Authorization: Bearer '.$this->requireSetting('apiKey')]));
+        return $this->acceptedVerification($result, $result['data']['id'] ?? null);
+    }
+
     protected function deliver($to, $text)
     {
         $payload = ['from' => $this->sender(), 'to' => $to, 'text' => $text, 'type' => 'SMS'];

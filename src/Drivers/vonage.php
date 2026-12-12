@@ -2,10 +2,20 @@
 
 namespace Jaby\Sms\Drivers;
 
-use Jaby\Sms\InternationalDriver;
+use Jaby\Sms\VerifyDriver;
 
-class vonage extends InternationalDriver
+class vonage extends VerifyDriver
 {
+    protected function sendTemplate()
+    {
+        $result = $this->jsonResponse($this->postJson('urlPattern', [
+            'brand' => $this->requireSetting('brand'),
+            'template_id' => (string) $this->pattern_code,
+            'workflow' => [['channel' => 'sms', 'to' => substr($this->patternRecipient(), 1)]],
+        ], [$this->basicAuth('apiKey', 'apiSecret')]));
+        return $this->acceptedVerification($result, $result['request_id'] ?? null);
+    }
+
     protected function deliver($to, $text)
     {
         $result = $this->form($this->requireSetting('urlNormal'), [
