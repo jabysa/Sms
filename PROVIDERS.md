@@ -22,11 +22,11 @@ A dash means this driver does not implement the operation.
 | [niksms](https://niksms.com/fa/api-sms/471/sendone) | username, password, from | Single | — | Raw response |
 | [farapayamak](https://docs.farapayamak.ir/webservice-rest/rest-sending/rest-send-sms) | username, password, from for text | Multiple | [Numeric templateId](https://docs.farapayamak.ir/webservice-rest/rest-shared-number/rest-base-service-number) and ordered name/value pairs | Raw response |
 | [payamoon](https://www.payamoon.ir/api-webservice) | username, password | — | Numeric templateId and ordered name/value pairs via BaseServiceNumber2 | Raw response |
-| [twilio](https://www.twilio.com/docs/messaging/api/message-resource) | accountSid, authToken or API key pair, from | Per recipient | — | Array with sid |
-| [vonage](https://developer.vonage.com/en/api/sms) | apiKey, apiSecret, from | Per recipient | — | Array with messages |
-| [plivo](https://www.plivo.com/docs/messaging/api/message/send-a-message/) | authId, authToken, from | Per recipient | — | Array with message_uuid |
-| [telnyx](https://developers.telnyx.com/api-reference/messages/send-a-message) | apiKey, from, optional messagingProfileId | Per recipient | — | Array with data.id |
-| [messagebird](https://developers.messagebird.com/api/sms-messaging/) | accessKey, from | Per recipient | — | Array with id |
+| [twilio](https://www.twilio.com/docs/messaging/api/message-resource) | accountSid, authToken or API key pair | Per recipient | Content SID, messagingServiceSid and optional numbered variables | sid |
+| [vonage](https://developer.vonage.com/en/api/sms) | apiKey, apiSecret | Per recipient | Verify template ID and brand | messages (text) or request_id (OTP) |
+| [plivo](https://www.plivo.com/docs/messaging/api/message/send-a-message/) | authId, authToken | Per recipient | Verify application UUID | message_uuid (text) or session_uuid (OTP) |
+| [telnyx](https://developers.telnyx.com/api-reference/messages/send-a-message) | apiKey | Per recipient | Verify profile ID | data.id |
+| [messagebird](https://developers.messagebird.com/api/sms-messaging/) | accessKey | Per recipient | Verify template containing %token | id |
 
 Patterns use a single recipient unless stated otherwise. The table describes
 implemented operations. Unsupported operations throw `BadMethodCallException`.
@@ -36,7 +36,7 @@ responses and never contacts an SMS provider.
 
 ## International SMS
 
-These five drivers implement outbound text. Use a provider-approved sender and
+For text messages, set `from` to a provider-approved sender and use
 international numbers such as `+12025550123`. All recipients are checked before
 sending. A single recipient returns one decoded response. Multiple recipients
 produce one request per number and an ordered list of responses. A failure
@@ -54,6 +54,46 @@ Twilio prefers the API key pair when supplied. Its URL setting ends at
 `/Accounts`. Plivo's ends at `/Account`. Their drivers append the account ID
 and message path. Verify country coverage and sender registration with the
 provider before switching production traffic.
+
+### International templates and OTP
+
+Use one international number per call. Keep template choices in your application
+and never accept a raw message template from a public request. The same calls
+work with `Sms::driver()` in Laravel. If you published a 2.0 configuration,
+merge the new settings from [sms.php](src/config/sms.php) and refresh cached config.
+
+**[Twilio Content](https://www.twilio.com/docs/content/send-templates-created-with-the-content-template-builder)**
+requires `messagingServiceSid` (`TWILIO_MESSAGING_SERVICE_SID`). Use an SMS-compatible
+Content SID. Number variables from 1 and omit `data()` for static content.
+If configured, `from` selects a specific sender. The response includes `sid`.
+
+```php
+$result = $sms->driver('twilio')->pattern($contentSid)
+    ->data([1 => 'Anna', 2 => '0123'])->to([$phone])->send();
+```
+
+**Verify** generates the code for the four examples below. Choose the example
+for your account. Omit `data()` and keep the returned ID for the provider's
+code verification API. This package initiates the SMS only. An accepted request
+does not confirm delivery or prove that the user entered the code.
+
+| Driver | Setup | Response ID |
+| --- | --- | --- |
+| [Vonage](https://developer.vonage.com/en/verify/guides/custom-templates) | Set `brand` (`VONAGE_BRAND`) and configure a Verify v2 SMS template for the account locale. Vonage may use its default if the localized template is missing. | `request_id` |
+| [Plivo](https://docs.plivo.com/docs/programmable-api/verify/sessions) | Enable Verify and configure the template on the Verify application. | `session_uuid` |
+| [Telnyx](https://telnyx.com/release-notes/self-serve-custom-templates-verify) | Assign the approved template to a Verify profile. Pass the profile ID, distinct from the messaging profile ID. | `data.id` |
+| [MessageBird](https://developers.messagebird.com/api/verify/) | Include the literal `%token` placeholder. The optional `from` sets the originator. | `id` |
+
+```php
+$vonage = $sms->driver('vonage')->pattern($templateId)->to([$phone])->send();
+$plivo = $sms->driver('plivo')->pattern($appUuid)->to([$phone])->send();
+$telnyx = $sms->driver('telnyx')->pattern($verifyProfileId)->to([$phone])->send();
+$bird = $sms->driver('messagebird')->pattern('Your login code is %token')->to([$phone])->send();
+```
+
+Verify or custom templates may require account activation. On HTTP errors the
+driver throws `RuntimeException` with the HTTP status as its code. Check provider
+logs and account permissions before retrying. No driver retries as free text.
 
 ## Configuration
 

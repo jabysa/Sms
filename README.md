@@ -72,11 +72,11 @@ Pass the driver key to `$sms->driver('kavenegar')` in standalone PHP or
 
 | Provider | Driver key | Text messages | Templates |
 | --- | --- | --- | --- |
-| Twilio | `twilio` | Yes | No |
-| Vonage | `vonage` | Yes | No |
-| Plivo | `plivo` | Yes | No |
-| Telnyx | `telnyx` | Yes | No |
-| MessageBird | `messagebird` | Yes | No |
+| Twilio | `twilio` | Yes | Content templates |
+| Vonage | `vonage` | Yes | Verify OTP |
+| Plivo | `plivo` | Yes | Verify OTP |
+| Telnyx | `telnyx` | Yes | Verify OTP |
+| MessageBird | `messagebird` | Yes | Verify OTP |
 
 The [provider reference](PROVIDERS.md) lists credentials, supported operations,
 template formats and response types for each driver. The default is `farazsms`.
@@ -95,6 +95,20 @@ $sms = new Jaby\Sms\SmsService();
 $result = $sms->driver('twilio')->text('Order 123 is ready.')
     ->to(['+12025550123'])->send();
 ```
+
+### International templates and OTP
+
+Since 2.1, use `pattern()` with one international number. For Twilio, set
+`TWILIO_MESSAGING_SERVICE_SID` and pass a Content SID with numbered variables.
+
+```php
+$sms->driver('twilio')->pattern($contentSid)
+    ->data([1 => 'Anna', 2 => '123'])->to([$phone])->send();
+```
+
+Vonage, Plivo, Telnyx and MessageBird generate the OTP through Verify.
+See the [five examples and setup instructions](PROVIDERS.md#international-templates-and-otp)
+for the expected pattern values and response IDs.
 
 ## Standalone PHP
 

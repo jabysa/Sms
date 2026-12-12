@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 (2026-12-12)
+
+- Added single-recipient Twilio Content templates and Verify SMS initiation for Vonage, Plivo, Telnyx and MessageBird.
+- Kept existing text calls and credentials compatible. See [pattern settings and examples](PROVIDERS.md#international-templates-and-otp).
+
 ## 2.0.0 (2026-12-12)
 
 - Added standalone PHP support and optional Laravel discovery with the existing Sms facade.
