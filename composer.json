@@ -69,5 +69,18 @@
             "@php -d error_reporting=-1 tests/standalone.php"
         ],
         "test:laravel": "@php tests/laravel.php"
+    },
+    "archive": {
+        "exclude": [
+            "/vendor",
+            "/.idea",
+            "/.github",
+            "/.env",
+            "/.env.*",
+            "/composer.lock",
+            "/tests",
+            "/.gitignore",
+            "/.gitattributes"
+        ]
     }
 }

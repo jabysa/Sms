@@ -114,6 +114,14 @@ try {
     unlink($cache);
 }
 
+$app['config']->set('sms.drivers.telnyx.apiKey', 'test-key');
+$app['config']->set('sms.drivers.telnyx.from', '+12025550100');
+$reply = '{"data":{"id":"test-id"}}';
+$result = Sms::driver('telnyx')->text('hello')->to(['+12025550123'])->send();
+if ($result['data']['id'] !== 'test-id' || end($requests)->url !== 'https://api.telnyx.com/v2/messages') {
+    throw new RuntimeException('International Laravel driver failed.');
+}
+
 if (isset($argv[2])) {
     $app['config']->set('sms', require $argv[2]);
     $before = count($requests);

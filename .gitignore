@@ -1,0 +1,6 @@
+/vendor/
+/.idea/
+/.env
+/.env.*
+!/.env.example
+/composer.lock

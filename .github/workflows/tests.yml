@@ -42,4 +42,5 @@ jobs:
           php-version: '8.4'
           tools: composer:v2
           coverage: none
+      - run: sh tests/fixtures/versions.sh
       - run: sh tests/fixtures/upgrade.sh

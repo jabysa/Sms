@@ -123,4 +123,11 @@ verify($request->url === 'https://example.test/v2/templates/welcome', 'Pattern U
 parse_str($request->options[CURLOPT_POSTFIELDS], $fields);
 verify($fields === ['phones' => $numbers, 'variables' => ['name' => 'A&B']], 'Form parameters');
 
+$international = new SmsService(['drivers' => ['twilio' => [
+    'accountSid' => 'AC123', 'authToken' => 'test', 'from' => '+12025550100',
+]]]);
+$reply = '{"sid":"SM123"}';
+$result = $international->driver('twilio')->text('hello')->to(['+12025550123'])->send();
+verify($result['sid'] === 'SM123', 'International Composer driver');
+
 echo "Standalone PHP integration passed\n";
