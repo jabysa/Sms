@@ -294,7 +294,9 @@ behavior. [ExampleDriver](tests/ExampleDriver.php) demonstrates a single overrid
 
 ## Tests
 
-Run `composer test` for the driver suite and the standalone PHP test.
+In a source checkout, run `composer install` with development dependencies.
+Use `composer lint` for PHP_CodeSniffer and `composer test` for the driver suite
+and standalone PHP test. Run `composer audit` to check installed dependencies.
 The suite checks all 20 drivers, configuration, message formatting, authentication and error handling.
 It uses fake credentials and intercepts cURL calls locally, including the Laravel 6 fallback for Kavenegar.
 It does not boot Laravel or send SMS messages.

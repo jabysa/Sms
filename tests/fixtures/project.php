@@ -10,7 +10,7 @@ echo json_encode([
     'repositories' => [[
         'type' => 'path',
         'url' => dirname(__DIR__, 2),
-        'options' => ['versions' => ['jaby/sms' => '2.1.1'], 'symlink' => true],
+        'options' => ['versions' => ['jaby/sms' => '2.1.2'], 'symlink' => true],
     ]],
     'require' => $require,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);

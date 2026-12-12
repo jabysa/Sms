@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 (2026-12-12)
+
+- Fixed [#6](https://github.com/jabysa/Sms/issues/6) by running the project's PHP_CodeSniffer 3.13.6 or later in the 3.x series instead of the vulnerable Scrutinizer fallback.
+- Added development dependency audits and shared PHP checks to Scrutinizer and GitHub Actions. Consumer dependencies and SMS behavior are unchanged.
+
 ## 2.1.1 (2026-12-12)
 
 - Fixed [#5](https://github.com/jabysa/Sms/issues/5). Legacy IPPanel text requests now use URL-encoded form fields so the gateway can read the credentials. The recipient list remains JSON inside the form.
