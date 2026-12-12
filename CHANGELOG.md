@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.3 (2026-12-12)
+
+- [#7](https://github.com/jabysa/Sms/issues/7) separated HTTP options, template validation and IPPanel response parsing from delivery logic.
+- Added tests for cURL initialization failures and malformed template inputs. Scrutinizer now loads optional Laravel dependencies during analysis.
+
 ## 2.1.2 (2026-12-12)
 
 - Fixed [#6](https://github.com/jabysa/Sms/issues/6) by running the project's PHP_CodeSniffer 3.13.6 or later in the 3.x series instead of the vulnerable Scrutinizer fallback.

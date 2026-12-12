@@ -6,16 +6,18 @@ build:
           version: '8.2'
       dependencies:
         override:
-          - composer install --no-interaction --prefer-dist --no-progress
+          # Resolve the optional facade, HTTP client and framework helpers for analysis only.
+          - composer require --dev laravel/framework:^12.0 --no-interaction --prefer-dist --no-progress --no-plugins --no-scripts
       tests:
         override:
           - composer validate --strict
           - composer audit
           - composer test
+          - composer test:laravel
           # Invoke the project's patched binary, never the legacy phpcs-run installer.
           - composer lint
           - php-scrutinizer-run
 
 filter:
-  excluded_paths:
+  dependency_paths:
     - 'vendor/*'
