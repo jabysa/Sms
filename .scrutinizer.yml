@@ -1,0 +1,21 @@
+build:
+  nodes:
+    analysis:
+      environment:
+        php:
+          version: '8.2'
+      dependencies:
+        override:
+          - composer install --no-interaction --prefer-dist --no-progress
+      tests:
+        override:
+          - composer validate --strict
+          - composer audit
+          - composer test
+          # Invoke the project's patched binary, never the legacy phpcs-run installer.
+          - composer lint
+          - php-scrutinizer-run
+
+filter:
+  excluded_paths:
+    - 'vendor/*'

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<ruleset name="Jaby SMS">
+    <description>Check PHP sources and test fixtures across supported PHP versions.</description>
+    <file>src</file>
+    <file>tests</file>
+    <arg name="extensions" value="php,php8"/>
+
+    <rule ref="Generic.Files.ByteOrderMark"/>
+    <rule ref="Generic.Files.LineEndings"/>
+    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+    <rule ref="Generic.PHP.NoSilencedErrors"/>
+    <rule ref="Generic.PHP.ForbiddenFunctions"/>
+    <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
+    <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+        <!-- Test callbacks, cURL doubles and Payamoon's unsupported sendText keep fixed signatures. -->
+        <exclude-pattern>*/tests/*</exclude-pattern>
+        <exclude-pattern>*/src/Drivers/payamoon.php</exclude-pattern>
+    </rule>
+    <rule ref="Generic.CodeAnalysis.UselessOverridingMethod"/>
+    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
+    <rule ref="PSR2.Files.ClosingTag"/>
+    <rule ref="PSR2.Files.EndFileNewline"/>
+    <rule ref="PSR2.Methods.MethodDeclaration"/>
+    <rule ref="PSR2.ControlStructures.SwitchDeclaration"/>
+    <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace"/>
+</ruleset>

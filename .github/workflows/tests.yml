@@ -33,6 +33,20 @@ jobs:
       - name: Install consumers and check discovery
         run: sh tests/fixtures/install.sh plain ${{ matrix.frameworks }}
 
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, simplexml, tokenizer, xmlwriter
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit
+      - run: composer lint
+
   upgrade:
     runs-on: ubuntu-latest
     steps:
