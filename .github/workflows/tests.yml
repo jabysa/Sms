@@ -1,0 +1,45 @@
+name: PHP and Laravel
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {php: '7.4', frameworks: '6 7 8'}
+          - {php: '8.0', frameworks: '6 7 8 9'}
+          - {php: '8.1', frameworks: '8 9 10'}
+          - {php: '8.2', frameworks: '9 10 11 12'}
+          - {php: '8.3', frameworks: '10 11 12 13'}
+          - {php: '8.4', frameworks: '11 12 13'}
+          - {php: '8.5', frameworks: '12 13'}
+          - {php: '8.6', frameworks: '13'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, dom, xml, fileinfo
+          coverage: none
+          tools: composer:${{ matrix.php < 8.4 && '2.8' || 'v2' }}
+      - run: composer validate --strict
+      - run: composer test
+      - name: Install consumers and check discovery
+        run: sh tests/fixtures/install.sh plain ${{ matrix.frameworks }}
+
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - run: sh tests/fixtures/upgrade.sh
