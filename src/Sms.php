@@ -4,18 +4,11 @@
 namespace Jaby\Sms;
 
 use Illuminate\Support\Facades\Facade;
-use phpDocumentor\Reflection\Types\Integer;
 
 /**
- * Class Sms
- * @package Store\Helpers\Sms
- * @method static Sms driver(String $driver)
- * @method static Sms pattern(String $pattern)
- * @method static Sms text(String $message)
- * @method static Sms from(Integer $from)
- * @method static Sms to(array $to)
- * @method static Sms data(array $data)
- * @method static Sms send()
+ * @method static SmsService driver(string $driver)
+ * @method static SmsInterface pattern($code = null)
+ * @method static SmsInterface text(string $message)
  */
 class Sms extends Facade
 {

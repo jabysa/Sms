@@ -1,0 +1,8 @@
+<?php
+
+return match ($status) {
+    401 => 'authentication failed',
+    403 => 'access denied',
+    429 => 'rate limited',
+    default => 'request failed',
+};

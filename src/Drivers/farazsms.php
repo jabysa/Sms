@@ -1,167 +1,53 @@
 <?php
 
-
 namespace Jaby\Sms\Drivers;
 
+use Jaby\Sms\Driver;
 
-use Jaby\Sms\SmsInterface;
-
-class farazsms implements SmsInterface
+class farazsms extends Driver
 {
-    protected $drive = 'farazsms';
-
-    protected $method;
-
-    protected $username;
-
-    protected $password;
-
-    protected $from;
-
-    protected $pattern_code;
-
-    protected $to;
-
-    protected $input_data;
-
-    protected $url;
-
-    protected $numbers;
-
-    protected $data;
-
-    protected $text;
-
-    /**
-     * farazsms constructor.
-     */
-    public function __construct()
+    protected function sendTemplate()
     {
-        $this->username = config('sms.drivers.'.$this->drive.'.username');
-        $this->password = config('sms.drivers.'.$this->drive.'.password');
-        $this->from     = config('sms.drivers.'.$this->drive.'.from');
-        $this->url      = config('sms.drivers.'.$this->drive.'.urlPattern');
+        $responses = [];
+        foreach ($this->numbers as $recipient) {
+            $responses[] = $this->post('urlPattern', [
+                'code' => (string) $this->pattern_code,
+                'recipient' => $recipient,
+                'attributes' => (object) $this->data,
+            ]);
+        }
+
+        return count($responses) === 1 ? $responses[0] : $responses;
     }
 
-    /**
-     * @return bool|mixed|string
-     */
-    public function send()
+    protected function sendText($text)
     {
-        if ($this->method == 'pattern')
-            $res = $this->sendPattern();
-        else
-            $res = $this->message($this->text);
-        return $res;
+        return $this->post('urlNormal', [
+            'text' => (string) $text,
+            'recipients' => $this->numbers,
+        ]);
     }
 
-    /**
-     * @param $text
-     * @return $this|mixed
-     */
-    public function text($text)
+    protected function post($endpoint, array $payload)
     {
-        $this->text = $text;
+        $payload += [
+            'line_number' => (string) $this->sender(),
+            'number_format' => 'english',
+        ];
+        $url = $this->setting($endpoint);
+        if ($url && preg_match('/(^|\.)ippanel\.com\.?$/i', (string) parse_url($url, PHP_URL_HOST))) {
+            throw new \RuntimeException('Legacy Faraz configuration: select ippanel or set the Faraz apiKey and IranPayamak URLs.');
+        }
+        $response = $this->postJson($endpoint, $payload, [
+            'Api-Key: ' . $this->requireSetting('apiKey'),
+            'Accept: application/json',
+        ]);
+        $result = json_decode($response, true);
+        if (($result['status'] ?? null) !== 'success') {
+            $message = $result['message'] ?? 'Invalid or unsuccessful response';
+            throw new \RuntimeException("Faraz SMS: " . (is_string($message) ? $message : json_encode($message)));
+        }
 
-        return $this;
-    }
-
-    /**
-     * @param null $pattern_code
-     * @return $this|mixed
-     */
-    public function pattern($pattern_code = null)
-    {
-        $this->method = 'pattern';
-        if ($pattern_code)
-            $this->pattern_code = $pattern_code;
-        return $this;
-    }
-
-    /**
-     * @param array $data
-     * @return $this|mixed
-     */
-    public function data(array $data)
-    {
-        $this->data = $data;
-
-        return $this;
-    }
-
-    /**
-     * @param $from
-     * @return $this|mixed
-     */
-    public function from($from)
-    {
-        $this->from = $from;
-
-        return $this;
-    }
-
-    /**
-     * @param array $numbers
-     * @return $this|mixed
-     */
-    public function to(array $numbers)
-    {
-        $this->numbers = $numbers;
-
-        return $this;
-    }
-
-    /**
-     * @return bool|mixed|string
-     */
-    public function sendPattern()
-    {
-        $numbers       = $this->numbers;
-        $pattern_code  = $this->pattern_code;
-        $username      = $this->username;
-        $password      = $this->password;
-        $from          = $this->from;
-        $to            = $numbers;
-        $input_data    = $this->data;
-        $url = $this->url."?username=" . $username . "&password=" . urlencode($password) . "&from=$from&to=" . json_encode($to) . "&input_data=" . urlencode(json_encode($input_data)) . "&pattern_code=$pattern_code";
-        $handler = curl_init($url);
-        curl_setopt($handler, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($handler, CURLOPT_POSTFIELDS, json_encode($input_data));
-        curl_setopt($handler, CURLOPT_RETURNTRANSFER, true);
-        $response = curl_exec($handler);
-        return $response;
-    }
-
-    /**
-     * @param $text
-     * @return mixed
-     */
-    public function message($text)
-    {
-
-        $this->url   = config('sms.drivers.'.$this->drive.'.urlNormal');
-
-        $rcpt_nm = $this->numbers;
-        $param = array
-        (
-            'uname'=> $this->username ,
-            'pass'=> $this->password,
-            'from'=>$this->from,
-            'message'=>$text,
-            'to'=>json_encode($rcpt_nm),
-            'op'=>'send'
-        );
-
-        $handler = curl_init($this->url);
-        curl_setopt($handler, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($handler, CURLOPT_POSTFIELDS, json_encode($param));
-        curl_setopt($handler, CURLOPT_RETURNTRANSFER, true);
-        $response2 = curl_exec($handler);
-
-        $response2 = json_decode($response2);
-        $res_code = $response2[0];
-        $res_data = $response2[1];
-
-        return $res_data;
+        return $result;
     }
 }

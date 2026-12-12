@@ -4,70 +4,55 @@ namespace Jaby\Sms;
 
 class SmsService
 {
+    protected $driver;
+    private $config;
+    private $resolveConfig;
 
-    protected $driver ;
-
-    protected $mode ;
-
-    protected $class ;
-
-
-    /**
-     * SmsService constructor.
-     */
-    public function __construct()
+    public function __construct(array $config = [], $resolveConfig = null)
     {
-        $this->driver = config('sms.default');
-
-        $this->class = config('sms.map.'.$this->driver);
-
+        $defaults = require __DIR__.'/config/sms.php';
+        $this->config = array_replace_recursive($defaults, $config);
+        $this->resolveConfig = $resolveConfig;
     }
 
-    /**
-     * @param $key
-     * @return $this
-     */
     public function driver($key)
     {
-        $this->driver = $key ;
-
-        $this->class = config('sms.map.'.$this->driver);
-
-        return $this;
+        // The facade caches the service, so a selection belongs to this chain only.
+        $selected = clone $this;
+        $selected->driver = $key;
+        return $selected;
     }
 
-    /**
-     * @param $text
-     * @return mixed
-     */
     public function text($text)
     {
-        $drive = $this->drive('text',[$text]);
-
-        return $drive;
+        return $this->drive('text', [$text]);
     }
 
-    /**
-     * @param null $code
-     * @return mixed
-     */
     public function pattern($code = null)
     {
-        $drive = $this->drive('pattern',[$code]);
-
-        return $drive;
+        return $this->drive('pattern', [$code]);
     }
 
-    /**
-     * @param $key
-     * @param array $params
-     * @return mixed
-     */
-    public function drive($key,$params = [])
+    public function drive($key, $params = [])
     {
-        $class = new $this->class;
-
-       return call_user_func_array(array($class,$key),$params);
+        return call_user_func_array([$this->makeDriver(), $key], $params);
     }
 
+    private function makeDriver()
+    {
+        $config = $this->config;
+        if ($this->resolveConfig) {
+            $config = array_replace_recursive($config, ($this->resolveConfig)());
+        }
+        $name = $this->driver ?? $config['default'];
+        $settings = $config['drivers'][$name] ?? [];
+        $class = $config['map'][$name] ?? null;
+        if (!is_string($class) || !is_subclass_of($class, SmsInterface::class)) {
+            throw new \InvalidArgumentException("Unknown or invalid SMS driver: $name");
+        }
+
+        return is_subclass_of($class, Driver::class)
+            ? new $class($settings)
+            : new $class();
+    }
 }

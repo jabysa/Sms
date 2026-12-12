@@ -1,5 +1,11 @@
 <?php
 
+// Laravel loads .env before reading configuration. Plain PHP uses the process environment.
+$env = function_exists('env') ? 'env' : static function ($key, $default) {
+    $value = getenv($key);
+    return $value === false ? $default : $value;
+};
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -10,73 +16,122 @@ return [
     | You can switch to a different driver at runtime.
     |
     */
-    'default' => 'farazsms',
+    'default' => $env('SMS_DRIVER', 'farazsms'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | List of Drivers
-    |--------------------------------------------------------------------------
-    |
-    | These are the list of Config drivers to use for this package.
-    | You can change the name. Then you'll have to change
-    | it in the map array too.
-    |
-    */
+    // Use the same driver key here and in 'map' below.
     'drivers' => [
         'ippanel' => [
-            'username'    => 'username',
-            'password'    => 'password',
-            'urlPattern'  => 'https://ippanel.com/patterns/pattern',
-            'urlNormal'   => 'https://ippanel.com/services.jspd',
-            'from'        => '+983000505',
+            'apiKey'      => $env('IPPANEL_API_KEY', ''),
+            'edgeUrl'     => $env('IPPANEL_EDGE_URL', 'https://edge.ippanel.com/v1/api/send'),
+            'username'    => $env('IPPANEL_USERNAME', ''),
+            'password'    => $env('IPPANEL_PASSWORD', ''),
+            'urlPattern'  => $env('IPPANEL_URL_PATTERN', 'https://ippanel.com/patterns/pattern'),
+            'urlNormal'   => $env('IPPANEL_URL_NORMAL', 'https://ippanel.com/services.jspd'),
+            'from'        => $env('IPPANEL_FROM', '+983000505'),
         ],
         'farazsms' => [
-            'username'    => 'username',
-            'password'    => 'password',
-            'urlPattern'  => 'https://ippanel.com/patterns/pattern',
-            'urlNormal'   => 'https://ippanel.com/services.jspd',
-            'from'        => '+983000505',
+            'apiKey'      => $env('FARAZSMS_API_KEY', ''),
+            'urlPattern'  => $env('FARAZSMS_URL_PATTERN', 'https://api.iranpayamak.com/ws/v1/sms/pattern'),
+            'urlNormal'   => $env('FARAZSMS_URL_NORMAL', 'https://api.iranpayamak.com/ws/v1/sms/simple'),
+            'from'        => $env('FARAZSMS_FROM', '90008361'),
         ],
         'kavenegar' => [
-            'username'    => 'username',
-            'password'    => 'password',
-            'token'       => '123123123123213213123123234324',
-            'urlPattern'  => 'https://api.kavenegar.com/v1',
-            'urlNormal'   => 'https://api.kavenegar.com/v1',
-            'from'        => '2000500666',
+            'username'    => $env('KAVENEGAR_USERNAME', ''),
+            'password'    => $env('KAVENEGAR_PASSWORD', ''),
+            'token'       => $env('KAVENEGAR_TOKEN', ''),
+            'urlPattern'  => $env('KAVENEGAR_URL_PATTERN', 'https://api.kavenegar.com/v1'),
+            'urlNormal'   => $env('KAVENEGAR_URL_NORMAL', 'https://api.kavenegar.com/v1'),
+            'from'        => $env('KAVENEGAR_FROM', '2000500666'),
         ],
         'smsir' => [
-            'apiKey'      => '',
-            'urlPattern'  => 'https://api.sms.ir/v1/send/verify',
-            'urlNormal'   => 'https://api.sms.ir/v1/send/bulk',
-            'from'        => '+983000505',
+            'apiKey'      => $env('SMSIR_API_KEY', ''),
+            'urlPattern'  => $env('SMSIR_URL_PATTERN', 'https://api.sms.ir/v1/send/verify'),
+            'urlNormal'   => $env('SMSIR_URL_NORMAL', 'https://api.sms.ir/v1/send/bulk'),
+            'from'        => $env('SMSIR_FROM', '+983000505'),
         ],
         'melipayamak' => [
-            'username'    => 'username',
-            'password'    => 'password',
-            'urlPattern'  => 'ttps://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber',
-            'urlNormal'   => 'https://rest.payamak-panel.com/api/SendSMS/SendSMS',
-            'from'        => '5000...',
+            'username'    => $env('MELIPAYAMAK_USERNAME', ''),
+            'password'    => $env('MELIPAYAMAK_PASSWORD', ''),
+            'urlPattern'  => $env('MELIPAYAMAK_URL_PATTERN', 'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber'),
+            'urlNormal'   => $env('MELIPAYAMAK_URL_NORMAL', 'https://rest.payamak-panel.com/api/SendSMS/SendSMS'),
+            'from'        => $env('MELIPAYAMAK_FROM', ''),
+        ],
+        'ghasedak' => [
+            'apiKey'      => $env('GHASEDAK_API_KEY', ''),
+            'urlPattern'  => $env('GHASEDAK_URL_PATTERN', 'https://gateway.ghasedak.me/rest/api/v1/WebService/SendOtpSMS'),
+            'urlNormal'   => $env('GHASEDAK_URL_NORMAL', 'https://gateway.ghasedak.me/rest/api/v1/WebService/SendBulkSMS'),
+            'from'        => $env('GHASEDAK_FROM', ''),
+        ],
+        'mediana' => [
+            'apiKey'      => $env('MEDIANA_API_KEY', ''),
+            'urlPattern'  => $env('MEDIANA_URL_PATTERN', 'https://api.mediana.ir/sms/v1/send/pattern'),
+            'urlNormal'   => $env('MEDIANA_URL_NORMAL', 'https://api.mediana.ir/sms/v1/send/sms'),
+            'from'        => $env('MEDIANA_FROM', ''),
+        ],
+        'payamresan' => [
+            'apiKey'      => $env('PAYAMRESAN_API_KEY', ''),
+            'urlPattern'  => $env('PAYAMRESAN_URL_PATTERN', 'https://www.payam-resan.com/uapi/v4/SendTokenSingle'),
+            'urlNormal'   => $env('PAYAMRESAN_URL_NORMAL', 'https://www.payam-resan.com/uapi/v4/SendBulk'),
+            'from'        => $env('PAYAMRESAN_FROM', ''),
+        ],
+        'messageway' => [
+            'apiKey'      => $env('MESSAGEWAY_API_KEY', ''),
+            'urlPattern'  => $env('MESSAGEWAY_URL_PATTERN', 'https://api.msgway.com/send'),
+        ],
+        'ariaservice' => [
+            'apiKey'      => $env('ARIASERVICE_API_KEY', ''),
+            'urlPattern'  => $env('ARIASERVICE_URL_PATTERN', 'https://api.ariaservice.net/sms/v1/verify/lookup'),
+            'from'        => $env('ARIASERVICE_FROM', ''),
+        ],
+        'asanak' => [
+            'username'    => $env('ASANAK_USERNAME', ''),
+            'password'    => $env('ASANAK_PASSWORD', ''),
+            'urlPattern'  => $env('ASANAK_URL_PATTERN', 'https://sms.asanak.ir/webservice/v2rest/template'),
+            'urlNormal'   => $env('ASANAK_URL_NORMAL', 'https://sms.asanak.ir/webservice/v2rest/sendsms'),
+            'from'        => $env('ASANAK_FROM', ''),
+        ],
+        'limosms' => [
+            'apiKey'      => $env('LIMOSMS_API_KEY', ''),
+            'urlPattern'  => $env('LIMOSMS_URL_PATTERN', 'https://api.limosms.com/api/sendpatternmessage'),
+            'urlNormal'   => $env('LIMOSMS_URL_NORMAL', 'https://api.limosms.com/api/SendSms'),
+            'from'        => $env('LIMOSMS_FROM', ''),
+        ],
+        'niksms' => [
+            'username'    => $env('NIKSMS_USERNAME', ''),
+            'password'    => $env('NIKSMS_PASSWORD', ''),
+            'urlNormal'   => $env('NIKSMS_URL_NORMAL', 'https://niksms.com/api/v2/send/one'),
+            'from'        => $env('NIKSMS_FROM', ''),
+        ],
+        'farapayamak' => [
+            'username'    => $env('FARAPAYAMAK_USERNAME', ''),
+            'password'    => $env('FARAPAYAMAK_PASSWORD', ''),
+            'urlPattern'  => $env('FARAPAYAMAK_URL_PATTERN', 'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber'),
+            'urlNormal'   => $env('FARAPAYAMAK_URL_NORMAL', 'https://rest.payamak-panel.com/api/SendSMS/SendSMS'),
+            'from'        => $env('FARAPAYAMAK_FROM', ''),
+        ],
+        'payamoon' => [
+            'username'    => $env('PAYAMOON_USERNAME', ''),
+            'password'    => $env('PAYAMOON_PASSWORD', ''),
+            'urlPattern'  => $env('PAYAMOON_URL_PATTERN', 'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber2'),
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Class Maps
-    |--------------------------------------------------------------------------
-    |
-    | This is the array of Classes that maps to Drivers above.
-    | You can create your own driver if you like and add the
-    | config in the drivers array and the class to use for
-    | here with the same name. You will have to extend
-    |
-    */
-
+    // Map driver keys to their classes.
     'map' => [
         'ippanel'       => Jaby\Sms\Drivers\ippanel::class,
         'farazsms'      => Jaby\Sms\Drivers\farazsms::class,
         'kavenegar'     => Jaby\Sms\Drivers\kavenegar::class,
         'smsir'         => Jaby\Sms\Drivers\smsir::class,
         'melipayamak'   => Jaby\Sms\Drivers\melipayamak::class,
-    ]
+        'ghasedak'      => Jaby\Sms\Drivers\ghasedak::class,
+        'mediana'       => Jaby\Sms\Drivers\mediana::class,
+        'payamresan'    => Jaby\Sms\Drivers\payamresan::class,
+        'messageway'    => Jaby\Sms\Drivers\messageway::class,
+        'ariaservice'   => Jaby\Sms\Drivers\ariaservice::class,
+        'asanak'        => Jaby\Sms\Drivers\asanak::class,
+        'limosms'       => Jaby\Sms\Drivers\limosms::class,
+        'niksms'        => Jaby\Sms\Drivers\niksms::class,
+        'farapayamak'   => Jaby\Sms\Drivers\farapayamak::class,
+        'payamoon'      => Jaby\Sms\Drivers\payamoon::class,
+    ],
 ];

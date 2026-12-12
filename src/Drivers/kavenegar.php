@@ -3,150 +3,67 @@
 namespace Jaby\Sms\Drivers;
 
 use Illuminate\Support\Facades\Http;
-use Jaby\Sms\SmsInterface;
+use Illuminate\Http\Client\ConnectionException;
+use Jaby\Sms\Driver;
 
-class kavenegar implements SmsInterface
+class kavenegar extends Driver
 {
-    protected $drive = 'kavenegar';
-
-    protected $method;
-
-    protected $username;
-
-    protected $password;
-
-    protected $from;
-
-    protected $pattern_code;
-
-    protected $to;
-
-    protected $input_data;
-
-    protected $url;
-
-    protected $numbers;
-
-    protected $data;
-
-    protected $text;
-
     public $token;
 
-
-    /**
-     * @var \Illuminate\Config\Repository|\Illuminate\Contracts\Foundation\Application|mixed
-     */
-
-    /**
-     * farazsms constructor.
-     */
-    public function __construct()
+    public function __construct(array $settings = [])
     {
-        $this->username = config('sms.drivers.'.$this->drive.'.username');
-        $this->password = config('sms.drivers.'.$this->drive.'.password');
-        $this->token    = config('sms.drivers.'.$this->drive.'.token');
-        $this->from     = config('sms.drivers.'.$this->drive.'.from');
-        $this->url      = config('sms.drivers.'.$this->drive.'.urlPattern');
+        parent::__construct($settings);
+        $this->token = $this->setting('token');
     }
 
-    /**
-     * @return bool|mixed|string
-     */
-    public function send()
+    protected function sendTemplate()
     {
-        if ($this->method == 'pattern')
-            $res = $this->sendPattern();
-        else
-            $res = $this->message($this->text);
-        return $res;
-    }
-
-    /**
-     * @param $text
-     * @return $this|mixed
-     */
-    public function text($text)
-    {
-        $this->text = $text;
-
-        return $this;
-    }
-
-    /**
-     * @param null $pattern_code
-     * @return $this|mixed
-     */
-    public function pattern($pattern_code = null)
-    {
-        $this->method = 'pattern';
-        if ($pattern_code)
-            $this->pattern_code = $pattern_code;
-        return $this;
-    }
-
-    /**
-     * @param array $data
-     * @return $this|mixed
-     */
-    public function data(array $data)
-    {
-        $this->data = $data;
-
-        return $this;
-    }
-
-    /**
-     * @param $from
-     * @return $this|mixed
-     */
-    public function from($from)
-    {
-        $this->from = $from;
-
-        return $this;
-    }
-
-    /**
-     * @param array $numbers
-     * @return $this|mixed
-     */
-    public function to(array $numbers)
-    {
-        $this->numbers = $numbers;
-
-        return $this;
-    }
-
-    /**
-     * @return bool|mixed|string
-     */
-    public function sendPattern()
-    {
-        $token = $this->token ?? $this->password;
-        $url = $this->url.'/'.$token.'/verify/lookup.json';
-        $url .= '?receptor='.$this->numbers[0];
-        foreach ($this->data as $patternKey => $patternValue ){
-            $url .= '&'.$patternKey.'='.$patternValue;
+        if (!isset($this->data['token']) || trim((string) $this->data['token']) === '') {
+            throw new \InvalidArgumentException('Kavenegar lookup requires token.');
         }
-        $url .= '&template='.$this->pattern_code;
-        $response = Http::get($url)->body();
-        return $response;
+        return $this->post($this->setting('urlPattern'), 'verify/lookup', [
+            'receptor' => $this->oneRecipient(),
+            'template' => $this->pattern_code,
+        ] + $this->data);
     }
 
-    /**
-     * @param $text
-     * @return mixed
-     */
-    public function message($text)
+    protected function sendText($text)
     {
-        $token = $this->token ?? $this->password;
-        $url = $this->url.'/'.$token.'/sms/send.json';
-        $url .= '?receptor='.implode(",",$this->numbers);
-        $url .= '&sender='.$this->from;
-        $url .= '&message='.$text;
-        $response = Http::get($url)->body();
+        return $this->post($this->setting('urlNormal', $this->setting('urlPattern')), 'sms/send', [
+            'receptor' => implode(',', $this->numbers),
+            'sender' => $this->sender(),
+            'message' => $text,
+        ]);
+    }
+
+    protected function post($base, $path, array $params)
+    {
+        $token = $this->requireSetting('token', $this->token ?: $this->setting('password'));
+        $url = rtrim((string) $base, '/').'/'.rawurlencode($token).'/'.$path.'.json';
+        // Older Laravel installations may have the facade but no Guzzle client.
+        if (!class_exists(Http::class) || !Http::getFacadeApplication() || !class_exists(\GuzzleHttp\Client::class)) {
+            $response = $this->request($url, http_build_query($params, '', '&', PHP_QUERY_RFC3986), [
+                'Content-Type: application/x-www-form-urlencoded',
+            ]);
+            return $this->checkResult($response);
+        }
+
+        $this->validateUrl($url);
+        try {
+            $response = Http::timeout(20)->asForm()->post($url, $params);
+        } catch (ConnectionException $error) {
+            // The provider URL contains the token and message.
+            throw new \RuntimeException('Kavenegar connection failed.');
+        }
+        return $this->checkResult($this->checkedResponse($response->status(), $response->body()));
+    }
+
+    protected function checkResult($response)
+    {
+        $result = json_decode($response, true);
+        if (isset($result['return']['status']) && (int) $result['return']['status'] !== 200) {
+            throw new \RuntimeException('Kavenegar rejected the message.');
+        }
         return $response;
     }
 }
-

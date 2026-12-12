@@ -10,12 +10,13 @@ class SmsServiceProvider extends ServiceProvider
 {
     public function register()
     {
-        $this->app->singleton('sms',function (){
-            return new SmsService();
+        $this->mergeConfigFrom(__DIR__.'/config/sms.php', 'sms');
+        $this->app->singleton(SmsService::class, function ($app) {
+            return new SmsService([], static function () use ($app) {
+                return $app['config']->get('sms', []);
+            });
         });
-
-        $this->mergeConfigFrom(__DIR__.'/config/sms.php','sms');
-
+        $this->app->alias(SmsService::class, 'sms');
     }
 
     public function boot()
