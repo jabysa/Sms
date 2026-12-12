@@ -13,8 +13,6 @@ Laravel application. Choose from **20 SMS gateways** with one API for recipients
 senders and approved templates. Use the Laravel facade or create a PHP service
 with a configuration array.
 
-ارسال پیامک، کد تأیید و پیامک پترن در PHP و لاراول با پشتیبانی از ۲۰ سرویس ایرانی و بین‌المللی، از جمله کاوه‌نگار، فراز اس‌ام‌اس، ملی‌پیامک و قاصدک.
-
 [Installation](#install) · [Providers](#providers) · [Standalone PHP](#standalone-php) · [Laravel](#laravel) · [Upgrade from 1.x](UPGRADE.md)
 
 ## Install
@@ -47,10 +45,38 @@ does not extend their upstream security support.
 
 ## Providers
 
-| Region | SMS gateways |
-| --- | --- |
-| Iran | Faraz SMS, IPPanel, Kavenegar, SMS.ir, MeliPayamak, Ghasedak, Mediana, Payam Resan, MessageWay, AriaService, Asanak, LimoSMS, NikSMS, FaraPayamak, Payamoon |
-| International | Twilio, Vonage, Plivo, Telnyx, MessageBird |
+Pass the driver key to `$sms->driver('kavenegar')` in standalone PHP or
+`Sms::driver('kavenegar')` in Laravel.
+
+### Iranian SMS gateways
+
+| Provider | Driver key | Text messages | Templates |
+| --- | --- | --- | --- |
+| Faraz SMS | `farazsms` | Yes | Yes |
+| IPPanel | `ippanel` | Yes | Yes |
+| Kavenegar | `kavenegar` | Yes | Yes |
+| SMS.ir | `smsir` | Yes | Yes |
+| MeliPayamak | `melipayamak` | Yes | Yes |
+| Ghasedak | `ghasedak` | Yes | Yes |
+| Mediana | `mediana` | Yes | Yes |
+| Payam Resan | `payamresan` | Yes | Yes |
+| MessageWay | `messageway` | No | Yes |
+| AriaService | `ariaservice` | No | Yes |
+| Asanak | `asanak` | Yes | Yes |
+| LimoSMS | `limosms` | Yes | Yes |
+| NikSMS | `niksms` | Yes | No |
+| FaraPayamak | `farapayamak` | Yes | Yes |
+| Payamoon | `payamoon` | No | Yes |
+
+### International SMS gateways
+
+| Provider | Driver key | Text messages | Templates |
+| --- | --- | --- | --- |
+| Twilio | `twilio` | Yes | No |
+| Vonage | `vonage` | Yes | No |
+| Plivo | `plivo` | Yes | No |
+| Telnyx | `telnyx` | Yes | No |
+| MessageBird | `messagebird` | Yes | No |
 
 The [provider reference](PROVIDERS.md) lists credentials, supported operations,
 template formats and response types for each driver. The default is `farazsms`.
