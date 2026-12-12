@@ -9,7 +9,7 @@ cd "$work/app"
 cat > composer.json <<JSON
 {
     "repositories": [
-        {"type": "path", "url": "$repo", "canonical": false, "options": {"versions": {"jaby/sms": "2.1.0"}}},
+        {"type": "path", "url": "$repo", "canonical": false, "options": {"versions": {"jaby/sms": "2.1.1"}}},
         {"type": "path", "url": "$work/legacy", "options": {"versions": {"jaby/sms": "1.1.0"}}}
     ],
     "require": {"jaby/sms": "^1.0", "laravel/framework": "^12.0"}
@@ -21,5 +21,5 @@ composer update jaby/sms --no-plugins --no-scripts --no-interaction --no-progres
 php -r 'require "vendor/autoload.php"; exit(Composer\InstalledVersions::getPrettyVersion("jaby/sms") === "1.1.0" ? 0 : 1);'
 composer require 'jaby/sms:^2.0' --no-plugins --no-scripts --no-interaction --no-progress
 cmp published.php "$work/legacy/src/config/sms.php"
-php -r 'require "vendor/autoload.php"; exit(Composer\InstalledVersions::getPrettyVersion("jaby/sms") === "2.1.0" ? 0 : 1);'
+php -r 'require "vendor/autoload.php"; exit(Composer\InstalledVersions::getPrettyVersion("jaby/sms") === "2.1.1" ? 0 : 1);'
 php "$repo/tests/laravel.php" "$work/app/vendor/autoload.php" "$work/app/published.php"

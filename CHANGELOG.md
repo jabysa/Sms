@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 (2026-12-12)
+
+- Fixed [#5](https://github.com/jabysa/Sms/issues/5). Legacy IPPanel text requests now use URL-encoded form fields so the gateway can read the credentials. The recipient list remains JSON inside the form.
+- Numeric provider errors are available via `RuntimeException::getCode()`. Existing configuration, pattern sends and IPPanel Edge requests are unchanged.
+
 ## 2.1.0 (2026-12-12)
 
 - Added single-recipient Twilio Content templates and Verify SMS initiation for Vonage, Plivo, Telnyx and MessageBird.
