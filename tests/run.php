@@ -180,5 +180,6 @@ foreach (['smsir', 'melipayamak'] as $name) {
 
 require __DIR__.'/regressions.php';
 require __DIR__.'/providers.php';
+require __DIR__.'/international.php';
 require __DIR__.'/upgrade.php';
 exit($failures ? 1 : 0);

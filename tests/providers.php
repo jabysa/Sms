@@ -121,7 +121,7 @@ runTest('missing credentials stop all providers before transport', function ($un
     global $config, $overrides;
     $overrides = [];
     $sms = new SmsService();
-    check(count($config['map']) === 15, 'Expected 15 drivers');
+    check(count($config['map']) === 20, 'Expected 20 drivers');
     foreach ($config['drivers'] as $name => $settings) {
         $driver = $sms->driver($name);
         if (isset($settings['urlNormal'])) {
@@ -131,6 +131,6 @@ runTest('missing credentials stop all providers before transport', function ($un
         } else {
             $message = $driver->pattern('123')->data(['code' => '1234']);
         }
-        rejects($message->to([$numbers[0]]), 'Configure');
+        rejects($message->to(['+989120000000']), 'Configure');
     }
 });

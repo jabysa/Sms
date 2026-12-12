@@ -114,6 +114,37 @@ return [
             'password'    => $env('PAYAMOON_PASSWORD', ''),
             'urlPattern'  => $env('PAYAMOON_URL_PATTERN', 'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber2'),
         ],
+        'twilio' => [
+            'accountSid'  => $env('TWILIO_ACCOUNT_SID', ''),
+            'authToken'   => $env('TWILIO_AUTH_TOKEN', ''),
+            'apiKey'      => $env('TWILIO_API_KEY', ''),
+            'apiSecret'   => $env('TWILIO_API_SECRET', ''),
+            'urlNormal'   => $env('TWILIO_URL_NORMAL', 'https://api.twilio.com/2010-04-01/Accounts'),
+            'from'        => $env('TWILIO_FROM', ''),
+        ],
+        'vonage' => [
+            'apiKey'      => $env('VONAGE_API_KEY', ''),
+            'apiSecret'   => $env('VONAGE_API_SECRET', ''),
+            'urlNormal'   => $env('VONAGE_URL_NORMAL', 'https://rest.nexmo.com/sms/json'),
+            'from'        => $env('VONAGE_FROM', ''),
+        ],
+        'plivo' => [
+            'authId'      => $env('PLIVO_AUTH_ID', ''),
+            'authToken'   => $env('PLIVO_AUTH_TOKEN', ''),
+            'urlNormal'   => $env('PLIVO_URL_NORMAL', 'https://api.plivo.com/v1/Account'),
+            'from'        => $env('PLIVO_FROM', ''),
+        ],
+        'telnyx' => [
+            'apiKey'              => $env('TELNYX_API_KEY', ''),
+            'messagingProfileId'  => $env('TELNYX_MESSAGING_PROFILE_ID', ''),
+            'urlNormal'           => $env('TELNYX_URL_NORMAL', 'https://api.telnyx.com/v2/messages'),
+            'from'                => $env('TELNYX_FROM', ''),
+        ],
+        'messagebird' => [
+            'accessKey'   => $env('MESSAGEBIRD_ACCESS_KEY', ''),
+            'urlNormal'   => $env('MESSAGEBIRD_URL_NORMAL', 'https://rest.messagebird.com/messages'),
+            'from'        => $env('MESSAGEBIRD_FROM', ''),
+        ],
     ],
 
     // Map driver keys to their classes.
@@ -133,5 +164,10 @@ return [
         'niksms'        => Jaby\Sms\Drivers\niksms::class,
         'farapayamak'   => Jaby\Sms\Drivers\farapayamak::class,
         'payamoon'      => Jaby\Sms\Drivers\payamoon::class,
+        'twilio'        => Jaby\Sms\Drivers\twilio::class,
+        'vonage'        => Jaby\Sms\Drivers\vonage::class,
+        'plivo'         => Jaby\Sms\Drivers\plivo::class,
+        'telnyx'        => Jaby\Sms\Drivers\telnyx::class,
+        'messagebird'   => Jaby\Sms\Drivers\messagebird::class,
     ],
 ];
