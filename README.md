@@ -19,9 +19,8 @@ with a configuration array.
 
 ## Install
 
-This checkout contains the upcoming 2.x line. Until it is published,
-[Packagist](https://packagist.org/packages/jaby/sms) installs the existing stable
-version. See [UPGRADE.md](UPGRADE.md) before upgrading an application.
+Install the stable package from [Packagist](https://packagist.org/packages/jaby/sms).
+For existing 1.x applications, read [the upgrade guide](UPGRADE.md) first.
 
 ```bash
 composer require jaby/sms

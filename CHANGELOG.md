@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-beta.1 (unreleased)
+## 2.0.0 (2026-12-12)
 
 - Added standalone PHP support and optional Laravel discovery with the existing Sms facade.
 - Added the PHP 7.4–8.6 and Laravel 6–13 test matrix, isolated consumer tests and a v1.1 upgrade fixture.

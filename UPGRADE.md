@@ -10,7 +10,7 @@
 3. Version 2 needs PHP 7.4 or 8.x with cURL and JSON. Laravel is optional.
    If your app depended on this package to pull in Laravel, require Laravel
    directly before upgrading.
-4. After release, preview the update with `composer require 'jaby/sms:^2.0' --dry-run`.
+4. Preview the update with `composer require 'jaby/sms:^2.0' --dry-run`.
    Test the migration in staging before running the command without `--dry-run`.
 
 ## Choose the account before sending
