@@ -37,17 +37,25 @@ class ippanel extends Driver
                 'params' => ['recipients' => array_map([$this, 'international'], $this->numbers)],
             ]);
         }
-        $response = $this->postJson('urlNormal', [
+        // services.jspd reads form fields. Only the recipient list is JSON.
+        $body = http_build_query([
             'uname' => $this->requireSetting('username'),
             'pass' => $this->requireSetting('password'),
             'from' => $this->sender(),
             'message' => $text,
             'to' => $this->json($this->numbers),
             'op' => 'send',
+        ], '', '&', PHP_QUERY_RFC3986);
+        $response = $this->request($this->requireSetting('urlNormal'), $body, [
+            'Content-Type: application/x-www-form-urlencoded',
         ]);
         $result = json_decode($response);
-        if (!is_array($result) || !isset($result[0], $result[1]) || !in_array($result[0], [0, '0'], true)) {
-            throw new \RuntimeException('IPPanel rejected the message or returned an invalid response.');
+        if (!is_array($result) || !isset($result[0], $result[1])) {
+            throw new \RuntimeException('IPPanel returned an invalid response.');
+        }
+        if (!in_array($result[0], [0, '0'], true)) {
+            $code = is_numeric($result[0]) ? (int) $result[0] : 0;
+            throw new \RuntimeException('IPPanel rejected the message.', $code);
         }
         return $result[1];
     }

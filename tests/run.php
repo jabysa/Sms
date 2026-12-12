@@ -69,15 +69,31 @@ runTest('default, driver map and fresh instances', function ($sms) {
     }
 });
 
-runTest('IPPanel text', function ($sms, $numbers) {
+runTest('Legacy IPPanel sends form fields, including a JSON recipient list', function ($sms, $numbers) {
     $GLOBALS['reply'] = '[0,[12,13]]';
-    $result = $sms->driver('ippanel')->text('سلام')->from('1000')->to($numbers)->send();
+    $text = 'سلام + & = 100%';
+    $result = $sms->driver('ippanel')->text($text)->from('+983000505')->to($numbers)->send();
     check($result === [12, 13], 'Message IDs');
     $request = singleRequest();
     check($request->url === $GLOBALS['config']['drivers']['ippanel']['urlNormal'], 'Normal URL');
-    $body = json_decode($request->options[CURLOPT_POSTFIELDS], true);
-    check($body['message'] === 'سلام' && $body['from'] === '1000' && $body['pass'] === 'p&ss', 'Text payload');
+    check($request->options[CURLOPT_POST], 'Expected POST');
+    check(in_array('Content-Type: application/x-www-form-urlencoded', $request->options[CURLOPT_HTTPHEADER], true), 'Expected URL-encoded IPPanel form');
+    parse_str($request->options[CURLOPT_POSTFIELDS], $body);
+    check($body['uname'] === 'user+a&b' && $body['pass'] === 'p&ss', 'Form credentials');
+    check($body['message'] === $text && $body['from'] === '+983000505' && $body['op'] === 'send', 'Text payload');
     check(json_decode($body['to'], true) === $numbers, 'Recipients');
+});
+
+runTest('Legacy IPPanel rejects error 961 without retrying', function ($sms, $numbers) {
+    $GLOBALS['reply'] = '[961,"the username or password is empty"]';
+    try {
+        $sms->driver('ippanel')->text('test')->to($numbers)->send();
+    } catch (RuntimeException $error) {
+        singleRequest();
+        check($error->getCode() === 961, 'Expected provider error code 961');
+        return;
+    }
+    throw new RuntimeException('IPPanel failure accepted');
 });
 
 runTest('IPPanel pattern', function ($sms, $numbers) {
