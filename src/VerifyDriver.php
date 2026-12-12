@@ -9,7 +9,7 @@ abstract class VerifyDriver extends InternationalDriver
     protected function validatePattern()
     {
         parent::validatePattern();
-        if ($this->data) {
+        if (!empty($this->data)) {
             throw new InvalidArgumentException("{$this->drive} Verify generates the code and does not accept data().");
         }
     }

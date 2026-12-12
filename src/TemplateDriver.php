@@ -22,7 +22,7 @@ abstract class TemplateDriver extends Driver
         if (!filter_var($this->templateId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
             throw new InvalidArgumentException('A positive templateId is required.');
         }
-        if (!$this->data) {
+        if (empty($this->data)) {
             throw new InvalidArgumentException('Template data is required.');
         }
     }
@@ -31,12 +31,7 @@ abstract class TemplateDriver extends Driver
     {
         $parameters = array_values($this->data);
         foreach ($parameters as $i => $parameter) {
-            if (!is_array($parameter) || !isset($parameter['name']) || !is_string($parameter['name']) || trim($parameter['name']) === '') {
-                throw new InvalidArgumentException('Each parameter requires a name.');
-            }
-            if (!array_key_exists('value', $parameter)) {
-                throw new InvalidArgumentException('Each parameter requires a value.');
-            }
+            $this->validateParameter($parameter);
             $value = $parameter['value'];
             if ($i === 0) {
                 $value = $this->pattern_code ?? $value ?? random_int(100000, 999999);
@@ -47,5 +42,16 @@ abstract class TemplateDriver extends Driver
             $parameters[$i]['value'] = (string) $value;
         }
         return $parameters;
+    }
+
+    private function validateParameter($parameter)
+    {
+        $name = is_array($parameter) ? ($parameter['name'] ?? null) : null;
+        if (!is_string($name) || trim($name) === '') {
+            throw new InvalidArgumentException('Each parameter requires a name.');
+        }
+        if (!array_key_exists('value', $parameter)) {
+            throw new InvalidArgumentException('Each parameter requires a value.');
+        }
     }
 }

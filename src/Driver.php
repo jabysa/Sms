@@ -101,7 +101,7 @@ abstract class Driver implements SmsInterface
 
     protected function validateRecipients()
     {
-        if (!$this->numbers) {
+        if (empty($this->numbers)) {
             throw new InvalidArgumentException('Set recipients before sending.');
         }
         foreach ($this->numbers as $index => $number) {

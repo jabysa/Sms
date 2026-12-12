@@ -21,6 +21,15 @@ runTest('IPPanel query preserves sender and username', function ($sms, $numbers)
     check($query['from'] === '+98123' && $query['username'] === 'user+a&b', 'Query corrupted');
 });
 
+runTest('cURL initialization failure stops before sending', function ($sms, $numbers) {
+    $GLOBALS['failCurlInit'] = true;
+    try {
+        rejects($sms->driver('ippanel')->text('test')->to($numbers), 'Cannot initialize');
+    } finally {
+        unset($GLOBALS['failCurlInit']);
+    }
+});
+
 runTest('IPPanel malformed response', function ($sms, $numbers) {
     $GLOBALS['reply'] = 'not JSON';
     try {

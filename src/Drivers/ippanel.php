@@ -49,6 +49,11 @@ class ippanel extends Driver
         $response = $this->request($this->requireSetting('urlNormal'), $body, [
             'Content-Type: application/x-www-form-urlencoded',
         ]);
+        return $this->legacyMessageIds($response);
+    }
+
+    private function legacyMessageIds($response)
+    {
         $result = json_decode($response);
         if (!is_array($result) || !isset($result[0], $result[1])) {
             throw new \RuntimeException('IPPanel returned an invalid response.');

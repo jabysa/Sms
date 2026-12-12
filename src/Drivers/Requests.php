@@ -6,6 +6,10 @@ use RuntimeException;
 
 trait Requests
 {
+    abstract protected function requireSetting($key, $value = null);
+
+    abstract protected function json($value);
+
     protected function validateUrl($url)
     {
         if (!$url || !filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https') {
@@ -36,6 +40,21 @@ trait Requests
     protected function http($method, $url, $body = null, array $headers = [])
     {
         $this->validateUrl($url);
+        $options = $this->requestOptions($method, $body, $headers);
+        $handler = curl_init($url);
+        if ($handler === false || !curl_setopt_array($handler, $options)) {
+            throw new RuntimeException("Cannot initialize {$this->drive} request.");
+        }
+        $response = curl_exec($handler);
+        if ($response === false) {
+            throw new RuntimeException("{$this->drive} connection failed: ".curl_error($handler));
+        }
+        $status = curl_getinfo($handler, CURLINFO_HTTP_CODE);
+        return $this->checkedResponse($status, $response);
+    }
+
+    private function requestOptions($method, $body, array $headers)
+    {
         $method = strtoupper($method);
         if (!preg_match('/^[A-Z]+$/D', $method)) {
             throw new \InvalidArgumentException('Invalid HTTP method.');
@@ -54,17 +73,7 @@ trait Requests
         if ($body !== null) {
             $options[CURLOPT_POSTFIELDS] = $body;
         }
-
-        $handler = curl_init($url);
-        if (!$handler || !curl_setopt_array($handler, $options)) {
-            throw new RuntimeException("Cannot initialize {$this->drive} request.");
-        }
-        $response = curl_exec($handler);
-        if ($response === false) {
-            throw new RuntimeException("{$this->drive} connection failed: ".curl_error($handler));
-        }
-        $status = curl_getinfo($handler, CURLINFO_HTTP_CODE);
-        return $this->checkedResponse($status, $response);
+        return $options;
     }
 
     protected function checkedResponse($status, $response)

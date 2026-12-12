@@ -21,7 +21,7 @@ class twilio extends InternationalDriver
         if ($this->from) {
             $fields['From'] = $this->sender();
         }
-        if ($this->data) {
+        if (!empty($this->data)) {
             $variables = [];
             foreach ($this->data as $key => $value) {
                 if (!is_scalar($value) || !preg_match('/^[1-9][0-9]*$/D', (string) $key)) {

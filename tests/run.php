@@ -190,6 +190,10 @@ foreach (['smsir', 'melipayamak'] as $name) {
         rejects($sms->text('test')->to([]), 'recipient');
         rejects($sms->pattern()->data($data)->to($numbers), 'one');
         rejects($sms->pattern()->data($data)->to([$numbers[0]]), 'templateId');
+        rejects($sms->pattern()->templateId(1)->data([])->to([$numbers[0]]), 'data');
+        rejects($sms->pattern()->templateId(1)->data(['bad'])->to([$numbers[0]]), 'name');
+        rejects($sms->pattern()->templateId(1)->data([['name' => ' ', 'value' => 1]])->to([$numbers[0]]), 'name');
+        rejects($sms->pattern()->templateId(1)->data([['name' => 'code', 'value' => []]])->to([$numbers[0]]), 'value');
         rejects($sms->pattern()->templateId(1)->data([['name' => 'code']])->to([$numbers[0]]), 'value');
     });
 }

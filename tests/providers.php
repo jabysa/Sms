@@ -117,7 +117,7 @@ runTest('provider-level failures with HTTP 200', function ($unused, $numbers) {
     }
 });
 
-runTest('missing credentials stop all providers before transport', function ($unused, $numbers) {
+runTest('missing credentials stop all providers before transport', function () {
     global $config, $overrides;
     $overrides = [];
     $sms = new SmsService();

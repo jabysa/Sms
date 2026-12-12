@@ -23,11 +23,11 @@ $httpCode = 200;
 $reply = '{"status":"success","data":123,"warnings":[{"code":"example"}]}';
 $numbers = ['09120000000', '09120000001'];
 expectFailure((new farazsms($settings))->text('test')->to($numbers));
-check(!$requests, 'Old configuration must fail before sending');
+check(empty($requests), 'Old configuration must fail before sending');
 
 $settings['apiKey'] = 'test-key';
 expectFailure((new farazsms($settings))->text('test')->to($numbers));
-check(!$requests, 'Never send the API key to a legacy IPPanel URL');
+check(empty($requests), 'Never send the API key to a legacy IPPanel URL');
 
 $config = require __DIR__ . '/../src/config/sms.php';
 $settings = $config['drivers']['farazsms'];
@@ -57,7 +57,7 @@ foreach ($requests as $index => $request) {
 check($driver->to([$numbers[0]])->send() === json_decode($reply, true), 'Single pattern result');
 $driver->to($numbers);
 foreach ([[401, $reply], [200, '{"status":"error"}'], [200, 'invalid'], [0, false]] as $case) {
-    list($httpCode, $reply) = $case;
+    [$GLOBALS['httpCode'], $GLOBALS['reply']] = $case;
     $requests = [];
     expectFailure($driver);
     check(count($requests) === 1, 'Stop after failure');
