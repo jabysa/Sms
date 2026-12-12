@@ -1,0 +1,15 @@
+# Changelog
+
+## 2.0.0-beta.1 (unreleased)
+
+- Added standalone PHP support and optional Laravel discovery with the existing Sms facade.
+- Added the PHP 7.4–8.6 and Laravel 6–13 test matrix, isolated consumer tests and a v1.1 upgrade fixture.
+- Added ten Iranian drivers and five international drivers (Twilio, Vonage, Plivo, Telnyx and MessageBird) and documented their [supported operations](PROVIDERS.md).
+- Updated Faraz SMS to its independent API, added IPPanel Edge and retained explicit legacy IPPanel configuration.
+- Updated Kavenegar, SMS.ir and MeliPayamak requests, sender handling, validation and network error reporting.
+- Shared driver behavior through inheritance. Keep custom class mappings in `map` and options in `drivers`.
+- Review [migration requirements](UPGRADE.md) before switching an existing application.
+
+## V1.1.0 (2025-05-17)
+
+- Added MeliPayamak support.

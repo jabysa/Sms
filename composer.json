@@ -1,6 +1,35 @@
 {
     "name": "jaby/sms",
-    "description": "SMS drivers for standalone PHP and Laravel",
+    "type": "library",
+    "description": "Send SMS and OTP messages in PHP and Laravel with 20 Iranian and international gateways, including Kavenegar, Faraz SMS, Twilio and Vonage.",
+    "keywords": [
+        "sms",
+        "laravel",
+        "laravel-sms",
+        "php-sms",
+        "sms-gateway",
+        "otp",
+        "transactional-sms",
+        "iran-sms",
+        "پیامک",
+        "kavenegar",
+        "farazsms",
+        "ippanel",
+        "smsir",
+        "melipayamak",
+        "ghasedak",
+        "twilio",
+        "vonage",
+        "plivo",
+        "telnyx",
+        "messagebird"
+    ],
+    "homepage": "https://github.com/jabysa/Sms",
+    "support": {
+        "issues": "https://github.com/jabysa/Sms/issues",
+        "source": "https://github.com/jabysa/Sms",
+        "docs": "https://github.com/jabysa/Sms#readme"
+    },
     "license": "MIT",
     "authors": [
         {
@@ -19,24 +48,10 @@
     "suggest": {
         "laravel/framework": "Optional Laravel 6.2–13.x service provider and Sms facade"
     },
-    "keywords": [
-        "sms",
-        "sms ir",
-        "ippanel",
-        "sms iran",
-        "iran sms",
-        "farazsms",
-        "kavenegar",
-        "ghasedak",
-        "iranian sms",
-        "sms service provider"
-    ],
-    "homepage": "https://github.com/jabysa/Sms",
     "autoload": {
         "psr-4": {
             "Jaby\\Sms\\": "src"
-        },
-        "files": []
+        }
     },
     "extra": {
         "laravel": {
