@@ -3,7 +3,7 @@
 use Illuminate\Config\Repository;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\PackageManifest;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Filesystem\Filesystem as LaravelFilesystem;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use Jaby\Sms\Drivers\farazsms;
@@ -19,7 +19,7 @@ require $autoload;
 if (isset($argv[1])) {
     $path = tempnam(sys_get_temp_dir(), 'sms-packages-');
     try {
-        $manifest = new PackageManifest(new Filesystem(), dirname($autoload, 2), $path);
+        $manifest = new PackageManifest(new LaravelFilesystem(), dirname($autoload, 2), $path);
         $manifest->build();
         if (!in_array(SmsServiceProvider::class, $manifest->providers(), true)
             || ($manifest->aliases()['Sms'] ?? null) !== Sms::class) {
@@ -34,6 +34,9 @@ $app = new Application(__DIR__.'/..');
 $app->instance('config', new Repository(['sms' => ['default' => 'farazsms']]));
 Facade::setFacadeApplication($app);
 $provider = $app->register(SmsServiceProvider::class);
+if (!($provider instanceof SmsServiceProvider)) {
+    throw new RuntimeException('Unexpected SMS provider returned by Laravel.');
+}
 $provider->boot();
 
 if (!(Sms::driver('ippanel')->text('test') instanceof ippanel)
