@@ -5,6 +5,7 @@
 # Jaby SMS — SMS and OTP for PHP and Laravel
 
 [![Packagist version][ico-version]][link-packagist]
+[![Scrutinizer Code Quality][ico-quality]][link-scrutinizer]
 [![Total downloads][ico-download]][link-packagist]
 [![MIT license][ico-license]](LICENSE)
 
@@ -337,9 +338,11 @@ If you discover any security related issues, please email jaber_sabzali@yahoo.co
 The MIT License (MIT). Please see [License File](LICENSE) for more information.
 
 [ico-version]: https://img.shields.io/packagist/v/jaby/sms.svg?style=flat-square
+[ico-quality]: https://scrutinizer-ci.com/g/jabysa/Sms/badges/quality-score.png?b=main
 [ico-download]: https://img.shields.io/packagist/dt/jaby/sms.svg?color=%23F18&style=flat-square
 [ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
 
 [link-packagist]: https://packagist.org/packages/jaby/sms
+[link-scrutinizer]: https://scrutinizer-ci.com/g/jabysa/Sms/?branch=main
 [link-author]: https://github.com/jabysa
 [link-contributors]: ../../contributors
