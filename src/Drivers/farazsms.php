@@ -36,7 +36,7 @@ class farazsms extends Driver
         ];
         $url = $this->setting($endpoint);
         if ($url && preg_match('/(^|\.)ippanel\.com\.?$/i', (string) parse_url($url, PHP_URL_HOST))) {
-            throw new \RuntimeException('Legacy Faraz configuration: select ippanel or set the Faraz apiKey and IranPayamak URLs.');
+            throw new \RuntimeException('Legacy Faraz configuration: select ippanel or set the Faraz apiKey and Faraz SMS URLs.');
         }
         $response = $this->postJson($endpoint, $payload, [
             'Api-Key: ' . $this->requireSetting('apiKey'),

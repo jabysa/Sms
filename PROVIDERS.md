@@ -7,7 +7,7 @@ A dash means this driver does not implement the operation.
 
 | Driver | Credentials | Text | Pattern input | Result |
 | --- | --- | --- | --- | --- |
-| [farazsms](https://panel.iranpayamak.com/web-service-llms.txt) | apiKey, from | Multiple | Code and named fields, one request per recipient | Decoded array or list of arrays |
+| [farazsms](https://docs.farazsms.com) | apiKey, from | Multiple | Code and named fields, one request per recipient | Decoded array or list of arrays |
 | [ippanel](https://github.com/ippanelcom/Edge-Document/blob/main/docs/send/webservice.md) | apiKey, from for Edge | Multiple | [Pattern code](https://github.com/ippanelcom/Edge-Document/blob/main/docs/send/pattern.md) and named fields, one recipient | Decoded array for Edge |
 | [kavenegar](https://github.com/kavenegar/kavenegar-php/blob/master/src/KavenegarApi.php) | token, from for text | Multiple | Template name, required token, optional token2, token3, token10, token20 and type | Raw response |
 | [smsir](https://api.sms.ir/swagger/index.html) | apiKey, from for text | Multiple | Numeric templateId and name/value pairs | Object for text, raw response for verify |
